@@ -1,327 +1,789 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Consulta de Créditos</title>
-  <style>
-    :root {
-      --bg: #0d0d10;
-      --card: #17171c;
-      --subcard: #111115;
-      --border: #282832;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #dc2626;
-      --accent-hover: #b91c1c;
-      --wa: #16a34a;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
-    .container { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
-    h1 { margin: 0 0 4px; font-size: 1.3rem; }
-    .muted { color: var(--muted); font-size: 0.86rem; }
-    input, select, button {
-      width: 100%; padding: 12px 14px; border-radius: 10px; font-size: 1rem;
-      border: 1px solid var(--border); background: #101014; color: var(--text);
-    }
-    input:focus, select:focus { outline: none; border-color: var(--accent); }
-    button { background: var(--accent); border: none; font-weight: 600; cursor: pointer; }
-    button:hover { background: var(--accent-hover); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .login-box { max-width: 380px; margin: 12vh auto 0; }
-    .stack { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
-    .btn-ghost { width: auto; background: transparent; border: 1px solid var(--border); padding: 8px 12px; font-size: 0.85rem; }
-    .search-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-    @media (min-width: 580px) {
-      .search-grid { grid-template-columns: 1fr 165px 105px; }
-    }
-    .filter-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 0.9rem; color: var(--muted); }
-    .filter-row input[type="checkbox"] { width: auto; accent-color: var(--accent); cursor: pointer; }
-    .results { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
-    .client-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
-    .client-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
-    .client-name { font-size: 1.05rem; font-weight: 700; }
-    .badge { font-size: 0.74rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
-    .b-ok { background: #14532d; color: #86efac; }
-    .b-hoy { background: #713f12; color: #fde047; }
-    .b-ven { background: #7f1d1d; color: #fca5a5; }
-    .b-liq { background: #27272a; color: #d4d4d8; }
-    .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
-    @media (min-width: 520px) { .metrics { grid-template-columns: repeat(4, 1fr); } }
-    .metric { background: var(--subcard); border: 1px solid #22222a; border-radius: 10px; padding: 10px; }
-    .metric-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .metric-val { font-size: 0.98rem; font-weight: 700; margin-top: 4px; }
-    .extra-info { margin-top: 10px; padding-top: 10px; border-top: 1px solid #23232c; font-size: 0.86rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .wa-btn {
-      display: inline-block; text-decoration: none; background: var(--wa); color: #fff;
-      font-weight: 600; font-size: 0.86rem; padding: 9px 14px; border-radius: 9px;
-    }
-    .error { color: #f87171; font-size: 0.9rem; line-height: 1.35; }
-    .hidden { display: none; }
-  </style>
+  <meta name="theme-color" content="#0b0b0e" />
+  <title>Consulta de Créditos | Negocios GUFAV</title>
+
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              500: '#ef4444',
+              600: '#dc2626',
+              700: '#b91c1c',
+            },
+            surface: {
+              950: '#0b0b0e',
+              900: '#131318',
+              850: '#191920',
+              800: '#23232c',
+            }
+          }
+        }
+      }
+    };
+  </script>
 </head>
-<body>
-  <div class="container">
-    <!-- Acceso -->
-    <div id="loginView" class="card login-box">
-      <h1>Consulta de Créditos</h1>
-      <div class="muted">Ingresa tu PIN autorizado.</div>
-      <div class="stack">
-        <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN de acceso" autocomplete="off" />
-        <button id="loginBtn" type="button">Ingresar</button>
-        <div id="loginError" class="error hidden"></div>
-      </div>
-    </div>
+<body class="bg-surface-950 text-zinc-100 font-sans antialiased min-h-screen selection:bg-brand-600 selection:text-white">
+  <!-- Contenedor principal responsivo -->
+  <div class="w-full max-w-3xl mx-auto px-4 py-6 sm:py-10 pb-16">
 
-    <!-- Buscador -->
-    <div id="appView" class="hidden">
-      <div class="topbar">
-        <div>
-          <h1>Buscador de Créditos</h1>
-          <div id="metaInfo" class="muted"></div>
+    <!-- ========================================================= -->
+    <!-- VISTA 1: PANTALLA DE ACCESO (LOGIN)                       -->
+    <!-- ========================================================= -->
+    <section id="loginView" class="w-full max-w-md mx-auto mt-6 sm:mt-14">
+      <div class="bg-surface-900 border border-surface-800 rounded-2xl p-6 sm:p-8 shadow-2xl shadow-black/50">
+        <!-- Encabezado corporativo -->
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase bg-brand-600/15 text-red-400 border border-brand-600/35">
+            <span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span>
+            NEGOCIOS GUFAV
+          </span>
+          <span class="text-xs text-zinc-500 font-medium">Acceso en vivo</span>
         </div>
-        <button id="logoutBtn" class="btn-ghost" type="button">Salir</button>
-      </div>
 
-      <div class="card">
-        <div class="search-grid">
-          <input id="queryInput" type="text" placeholder='Ej. "¿en qué pago va Araceli?" o ID 340' />
-          <select id="sucursalSelect"></select>
-          <button id="searchBtn" type="button">Buscar</button>
+        <h1 class="text-2xl font-bold tracking-tight text-white">Consulta de Créditos</h1>
+        <p class="mt-1.5 text-sm text-zinc-400 leading-relaxed">
+          Ingresa tu PIN autorizado para consultar pagos, saldos y estatus de clientes directamente desde tus hojas de Drive.
+        </p>
+
+        <!-- Formulario de PIN -->
+        <div class="mt-6 space-y-4">
+          <div>
+            <label for="pinInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+              PIN de acceso
+            </label>
+            <div class="relative flex items-center">
+              <input
+                id="pinInput"
+                type="password"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="Ingresa tu PIN (ej. 8712)"
+                class="w-full bg-surface-950 border border-surface-800 rounded-xl px-4 py-3 pr-12 text-base text-white placeholder-zinc-500 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/25 transition"
+              />
+              <!-- Botón para mostrar u ocultar el PIN -->
+              <button
+                id="togglePinBtn"
+                type="button"
+                aria-label="Mostrar u ocultar PIN"
+                class="absolute right-2 p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-surface-800 transition"
+              >
+                <svg id="eyeIconOpen" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.75-7.5 9.75-7.5 9.75 7.5 9.75 7.5-3.75 7.5-9.75 7.5S2.25 12 2.25 12z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg id="eyeIconClosed" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.584 10.587a2 2 0 002.828 2.829M9.363 5.365A9.466 9.466 0 0112 4.5c6 0 9.75 7.5 9.75 7.5a18.23 18.23 0 01-3.192 4.307M6.61 6.61A17.9 17.9 0 002.25 12s3.75 7.5 9.75 7.5a9.73 9.73 0 004.39-1.036" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Acción principal -->
+          <button
+            id="loginBtn"
+            type="button"
+            class="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-semibold text-base shadow-lg shadow-brand-600/20 disabled:opacity-60 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
+          >
+            <span id="loginBtnSpinner" class="hidden w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+            <span id="loginBtnText">Ingresar</span>
+          </button>
+
+          <!-- Botón secundario para prueba rápida -->
+          <div class="flex items-center justify-between pt-1">
+            <button
+              id="fillPinBtn"
+              type="button"
+              class="text-xs font-medium text-zinc-400 hover:text-white bg-surface-850 hover:bg-surface-800 border border-surface-800 rounded-lg px-3 py-2 transition"
+            >
+              Rellenar PIN 8712
+            </button>
+            <span class="text-[11px] text-zinc-500">Presiona Enter para entrar</span>
+          </div>
+
+          <!-- Caja de error y diagnóstico técnico -->
+          <div id="loginErrorBox" class="hidden rounded-xl bg-red-950/50 border border-red-500/40 p-3.5 text-sm text-red-200 space-y-2">
+            <div class="flex items-start gap-2.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+              </svg>
+              <p id="loginErrorMsg" class="leading-snug font-medium"></p>
+            </div>
+            <details id="loginErrorDetails" class="hidden pt-1 border-t border-red-500/20">
+              <summary class="cursor-pointer text-xs font-semibold text-red-300 hover:text-red-100 select-none">
+                Ver detalle técnico
+              </summary>
+              <pre id="loginErrorTech" class="mt-2 p-2.5 rounded-lg bg-black/50 text-[11px] text-red-200/90 whitespace-pre-wrap break-all overflow-x-auto max-h-40"></pre>
+            </details>
+          </div>
         </div>
-        <label class="filter-row">
-          <input id="soloActivosChk" type="checkbox" checked />
-          Mostrar solo créditos activos (oculta los ya liquidados)
-        </label>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 2: BUSCADOR DE CRÉDITOS                             -->
+    <!-- ========================================================= -->
+    <section id="appView" class="hidden space-y-5">
+      <!-- Barra superior -->
+      <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-surface-900 border border-surface-800 rounded-2xl p-4 sm:p-5">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase bg-brand-600/15 text-red-400 border border-brand-600/35">
+              NEGOCIOS GUFAV
+            </span>
+            <span id="sessionUserBadge" class="text-xs text-zinc-400 font-medium truncate"></span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Buscador de Créditos</h1>
+          <p id="metaInfo" class="text-xs sm:text-sm text-zinc-400 mt-0.5"></p>
+        </div>
+
+        <button
+          id="logoutBtn"
+          type="button"
+          class="self-start sm:self-center shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-850 hover:bg-surface-800 border border-surface-800 text-sm font-medium text-zinc-200 transition"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+          </svg>
+          Salir
+        </button>
+      </header>
+
+      <!-- Tarjeta de búsqueda -->
+      <div class="bg-surface-900 border border-surface-800 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/30">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <!-- Campo de texto -->
+          <div class="sm:col-span-6 relative">
+            <input
+              id="queryInput"
+              type="text"
+              autocomplete="off"
+              placeholder='Ej. "¿en qué pago va Araceli?" o ID 340'
+              class="w-full bg-surface-950 border border-surface-800 rounded-xl px-4 py-3 text-sm sm:text-base text-white placeholder-zinc-500 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/25 transition"
+            />
+          </div>
+
+          <!-- Selector de sucursal -->
+          <div class="sm:col-span-4">
+            <select
+              id="sucursalSelect"
+              aria-label="Seleccionar sucursal"
+              class="w-full bg-surface-950 border border-surface-800 rounded-xl px-3.5 py-3 text-sm sm:text-base text-white focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/25 disabled:opacity-70 disabled:cursor-not-allowed transition"
+            ></select>
+          </div>
+
+          <!-- Botón Buscar -->
+          <div class="sm:col-span-2">
+            <button
+              id="searchBtn"
+              type="button"
+              class="w-full h-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-md shadow-brand-600/20 disabled:opacity-60 disabled:cursor-not-allowed transition flex items-center justify-center gap-1.5"
+            >
+              <span id="searchBtnSpinner" class="hidden w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+              <span id="searchBtnText">Buscar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtro de créditos activos -->
+        <div class="mt-3.5 pt-3 border-t border-surface-800/80 flex flex-wrap items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2.5 text-sm text-zinc-300 cursor-pointer select-none">
+            <input
+              id="soloActivosChk"
+              type="checkbox"
+              checked
+              class="w-4 h-4 rounded accent-red-600 cursor-pointer"
+            />
+            <span>Mostrar solo créditos activos <span class="text-zinc-500">(oculta los ya liquidados)</span></span>
+          </label>
+        </div>
       </div>
 
-      <div id="statusMsg" class="muted" style="margin-top:14px;"></div>
-      <div id="results" class="results"></div>
-    </div>
+      <!-- Error de búsqueda (si ocurre fallo de red o backend) -->
+      <div id="searchErrorBox" class="hidden rounded-xl bg-red-950/50 border border-red-500/40 p-3.5 text-sm text-red-200 space-y-2">
+        <p id="searchErrorMsg" class="font-medium"></p>
+        <details id="searchErrorDetails" class="hidden pt-1 border-t border-red-500/20">
+          <summary class="cursor-pointer text-xs font-semibold text-red-300 hover:text-red-100 select-none">
+            Ver detalle técnico
+          </summary>
+          <pre id="searchErrorTech" class="mt-2 p-2.5 rounded-lg bg-black/50 text-[11px] text-red-200/90 whitespace-pre-wrap break-all overflow-x-auto max-h-40"></pre>
+        </details>
+      </div>
+
+      <!-- Estado de resultados -->
+      <div id="statusMsg" class="text-xs sm:text-sm text-zinc-400 px-1"></div>
+
+      <!-- Lista de tarjetas de clientes -->
+      <div id="results" class="space-y-4"></div>
+    </section>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- LÓGICA DE CONEXIÓN Y RENDERIZADO                          -->
+  <!-- ========================================================= -->
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwjdsm9O1UuO3hIS1HidC4O643vNpccpBzv47xRWN-o1RwoipTu03gPV4tcIwvI5KcHyQ/exec";
+    (function () {
+      "use strict";
 
-    const mxn = new Intl.NumberFormat("es-MX", {
-      style: "currency", currency: "MXN", maximumFractionDigits: 0
-    });
+      // Endpoint exacto de Google Apps Script
+      const API_URL = "https://script.google.com/macros/s/AKfycbwjdsm9O1UuO3hIS1HidC4O643vNpccpBzv47xRWN-o1RwoipTu03gPV4tcIwvI5KcHyQ/exec";
+      const TIMEOUT_MS = 25000;
 
-    let sesion = { pin: "", usuario: "", sucursalPermitida: "TODAS" };
-
-    document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("loginBtn").addEventListener("click", iniciarSesion);
-      document.getElementById("logoutBtn").addEventListener("click", cerrarSesion);
-      document.getElementById("searchBtn").addEventListener("click", buscar);
-      document.getElementById("soloActivosChk").addEventListener("change", rebuscar);
-      document.getElementById("pinInput").addEventListener("keydown", e => {
-        if (e.key === "Enter") iniciarSesion();
+      // Formateador de moneda mexicana
+      const mxn = new Intl.NumberFormat("es-MX", {
+        style: "currency",
+        currency: "MXN",
+        maximumFractionDigits: 0
       });
-      document.getElementById("queryInput").addEventListener("keydown", e => {
-        if (e.key === "Enter") buscar();
-      });
-    });
 
-    async function llamarAPI(payload) {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        redirect: "follow",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      const texto = await res.text();
-      try {
-        return JSON.parse(texto);
-      } catch (e) {
-        if (texto.includes("accounts.google.com") || texto.includes("ServiceLogin")) {
-          throw new Error("Apps Script pidió iniciar sesión. Cambia 'Quién tiene acceso' a 'Cualquier persona' en Implementar → Administrar implementaciones.");
-        }
-        if (texto.includes("doPost")) {
-          throw new Error("Tu implementación de Apps Script es una versión anterior sin doPost. Edítala y elige 'Nueva versión'.");
-        }
-        throw new Error("Apps Script devolvió una respuesta inesperada (HTTP " + res.status + "). Revisa la implementación.");
-      }
-    }
+      // Estado de sesión en memoria
+      let sesion = {
+        pin: "",
+        usuario: "",
+        sucursalPermitida: "TODAS"
+      };
 
-    async function iniciarSesion() {
-      const pinEl = document.getElementById("pinInput");
-      const pin = pinEl.value.trim();
-      const errEl = document.getElementById("loginError");
-      const btn = document.getElementById("loginBtn");
+      // Referencias DOM - Login
+      const loginView = document.getElementById("loginView");
+      const pinInput = document.getElementById("pinInput");
+      const togglePinBtn = document.getElementById("togglePinBtn");
+      const eyeIconOpen = document.getElementById("eyeIconOpen");
+      const eyeIconClosed = document.getElementById("eyeIconClosed");
+      const loginBtn = document.getElementById("loginBtn");
+      const loginBtnText = document.getElementById("loginBtnText");
+      const loginBtnSpinner = document.getElementById("loginBtnSpinner");
+      const fillPinBtn = document.getElementById("fillPinBtn");
+      const loginErrorBox = document.getElementById("loginErrorBox");
+      const loginErrorMsg = document.getElementById("loginErrorMsg");
+      const loginErrorDetails = document.getElementById("loginErrorDetails");
+      const loginErrorTech = document.getElementById("loginErrorTech");
 
-      errEl.classList.add("hidden");
-      if (!pin) {
-        errEl.textContent = "Escribe tu PIN primero (por ejemplo: 1234).";
-        errEl.classList.remove("hidden");
-        pinEl.focus();
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "Verificando...";
-
-      try {
-        const data = await llamarAPI({ accion: "login", pin });
-        if (!data.ok) {
-          errEl.textContent = data.error || "Acceso denegado.";
-          errEl.classList.remove("hidden");
-          return;
-        }
-        sesion = { pin, usuario: data.usuario, sucursalPermitida: data.sucursalPermitida };
-        poblarSucursales(data.sucursales, data.sucursalPermitida);
-        document.getElementById("metaInfo").textContent =
-          `${data.usuario} • ${data.activos} activos (${data.total} totales) • Act: ${data.actualizado}`;
-
-        document.getElementById("loginView").classList.add("hidden");
-        document.getElementById("appView").classList.remove("hidden");
-        document.getElementById("queryInput").focus();
-      } catch (err) {
-        errEl.textContent = err.message === "Failed to fetch"
-          ? "Error de conexión/CORS con Apps Script. Verifica que 'Quién tiene acceso' sea 'Cualquier persona' y que hayas publicado una Nueva versión."
-          : (err.message || "No se pudo conectar con Apps Script.");
-        errEl.classList.remove("hidden");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Ingresar";
-      }
-    }
-
-    function poblarSucursales(lista, permitida) {
-      const sel = document.getElementById("sucursalSelect");
-      sel.innerHTML = "";
-      if (permitida === "TODAS") {
-        sel.appendChild(new Option("Todas las sucursales", "TODAS"));
-        lista.forEach(s => sel.appendChild(new Option(s, s)));
-        sel.disabled = false;
-      } else {
-        sel.appendChild(new Option(permitida, permitida));
-        sel.disabled = true;
-      }
-    }
-
-    function rebuscar() {
-      if (document.getElementById("queryInput").value.trim()) buscar();
-    }
-
-    async function buscar() {
-      const q = document.getElementById("queryInput").value.trim();
-      const sucursal = document.getElementById("sucursalSelect").value;
-      const soloActivos = document.getElementById("soloActivosChk").checked;
-      const statusEl = document.getElementById("statusMsg");
+      // Referencias DOM - App
+      const appView = document.getElementById("appView");
+      const sessionUserBadge = document.getElementById("sessionUserBadge");
+      const metaInfo = document.getElementById("metaInfo");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const queryInput = document.getElementById("queryInput");
+      const sucursalSelect = document.getElementById("sucursalSelect");
+      const searchBtn = document.getElementById("searchBtn");
+      const searchBtnText = document.getElementById("searchBtnText");
+      const searchBtnSpinner = document.getElementById("searchBtnSpinner");
+      const soloActivosChk = document.getElementById("soloActivosChk");
+      const searchErrorBox = document.getElementById("searchErrorBox");
+      const searchErrorMsg = document.getElementById("searchErrorMsg");
+      const searchErrorDetails = document.getElementById("searchErrorDetails");
+      const searchErrorTech = document.getElementById("searchErrorTech");
+      const statusMsg = document.getElementById("statusMsg");
       const resultsEl = document.getElementById("results");
-      const btn = document.getElementById("searchBtn");
 
-      if (!q) {
-        statusEl.textContent = "Escribe un nombre, código o número de préstamo.";
-        return;
+      /**
+       * Escapa caracteres HTML peligrosos antes de insertar texto en el DOM.
+       */
+      function esc(str) {
+        return String(str === undefined || str === null ? "" : str).replace(/[&<>"']/g, function (m) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+          }[m];
+        });
       }
-      btn.disabled = true;
-      btn.textContent = "...";
-      statusEl.textContent = "Buscando...";
-      resultsEl.innerHTML = "";
 
-      try {
-        const data = await llamarAPI({ accion: "buscar", pin: sesion.pin, q, sucursal, soloActivos });
-        if (!data.ok) {
-          statusEl.textContent = data.error || "Error en la búsqueda.";
+      /**
+       * Muestra un error estructurado con opción desplegable de detalle técnico.
+       */
+      function mostrarError(boxEl, msgEl, detailsEl, techEl, mensaje, detalleTecnico) {
+        msgEl.textContent = mensaje;
+        if (detalleTecnico) {
+          techEl.textContent = detalleTecnico;
+          detailsEl.classList.remove("hidden");
+          detailsEl.open = false;
+        } else {
+          techEl.textContent = "";
+          detailsEl.classList.add("hidden");
+        }
+        boxEl.classList.remove("hidden");
+      }
+
+      function ocultarError(boxEl) {
+        boxEl.classList.add("hidden");
+      }
+
+      /**
+       * Ejecuta solicitudes POST hacia Google Apps Script con timeout de 25 s
+       * y diagnóstico detallado para redirecciones, CORS o versiones desactualizadas.
+       */
+      async function llamarAPI(payload) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(function () {
+          controller.abort();
+        }, TIMEOUT_MS);
+
+        try {
+          const res = await fetch(API_URL, {
+            method: "POST",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+
+          const texto = await res.text();
+          const fragmento = texto.slice(0, 600);
+
+          try {
+            const json = JSON.parse(texto);
+            return json;
+          } catch (parseErr) {
+            const err = new Error();
+            // Caso 1: Google redirige a inicio de sesión (implementación no pública)
+            if (
+              texto.indexOf("accounts.google.com") !== -1 ||
+              texto.indexOf("ServiceLogin") !== -1 ||
+              (res.url && res.url.indexOf("accounts.google.com") !== -1)
+            ) {
+              err.userMessage =
+                "Apps Script pidió iniciar sesión de Google. En Implementar > Administrar implementaciones cambia 'Quién tiene acceso' a 'Cualquier persona'.";
+              err.techDetail = "HTTP " + res.status + " | URL final: " + (res.url || API_URL) + "\n\nFragmento:\n" + fragmento;
+              throw err;
+            }
+
+            // Caso 2: Implementación vieja sin función doPost
+            if (
+              texto.indexOf("doPost") !== -1 ||
+              texto.indexOf("Script function not found") !== -1 ||
+              texto.indexOf("No se ha encontrado la función") !== -1
+            ) {
+              err.userMessage =
+                "La implementación publicada no contiene la función doPost o es una versión anterior. Ve a Implementar > Administrar implementaciones > Editar > selecciona 'Nueva versión' y guarda.";
+              err.techDetail = "HTTP " + res.status + "\n\nFragmento:\n" + fragmento;
+              throw err;
+            }
+
+            // Caso 3: Otro HTML o error inesperado
+            err.userMessage =
+              "Apps Script devolvió una respuesta inesperada (HTTP " + res.status + ") en lugar de JSON válido.";
+            err.techDetail = "HTTP " + res.status + " | ParseError: " + parseErr.message + "\n\nFragmento:\n" + fragmento;
+            throw err;
+          }
+        } catch (err) {
+          if (err && err.userMessage) {
+            throw err;
+          }
+
+          const wrapped = new Error();
+          if (err && err.name === "AbortError") {
+            wrapped.userMessage = "Tiempo de espera agotado (25 s) al conectar con Google Apps Script. Intenta nuevamente.";
+            wrapped.techDetail = "AbortError: La petición a " + API_URL + " superó los 25000 ms.";
+            throw wrapped;
+          }
+
+          if (err && (err.message === "Failed to fetch" || err.name === "TypeError")) {
+            wrapped.userMessage =
+              "Error de conexión o CORS ('Failed to fetch'). Verifica que en Apps Script 'Quién tiene acceso' sea 'Cualquier persona', que hayas publicado una 'Nueva versión' y que tengas conexión a internet.";
+            wrapped.techDetail =
+              (err.name || "Error") + ": " + (err.message || "Failed to fetch") +
+              "\nEndpoint: " + API_URL +
+              "\nOrigen actual: " + window.location.origin;
+            throw wrapped;
+          }
+
+          wrapped.userMessage = "No se pudo completar la conexión con Apps Script.";
+          wrapped.techDetail = String(err && err.stack ? err.stack : err);
+          throw wrapped;
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      }
+
+      /**
+       * Alterna visibilidad de la contraseña en el campo PIN.
+       */
+      function togglePinVisibility() {
+        const esPassword = pinInput.type === "password";
+        pinInput.type = esPassword ? "text" : "password";
+        eyeIconOpen.classList.toggle("hidden", esPassword);
+        eyeIconClosed.classList.toggle("hidden", !esPassword);
+        pinInput.focus();
+      }
+
+      /**
+       * Inicia sesión validando el PIN contra Apps Script.
+       */
+      async function iniciarSesion() {
+        const pin = pinInput.value.trim();
+        ocultarError(loginErrorBox);
+
+        if (!pin) {
+          mostrarError(
+            loginErrorBox,
+            loginErrorMsg,
+            loginErrorDetails,
+            loginErrorTech,
+            "Escribe tu PIN primero (por ejemplo: 8712).",
+            ""
+          );
+          pinInput.focus();
           return;
         }
-        const lista = data.resultados || [];
-        statusEl.textContent = lista.length
-          ? `${lista.length} crédito(s) encontrado(s) • Última sincronización: ${data.actualizado}`
-          : "Sin coincidencias. Prueba desmarcando 'Mostrar solo créditos activos'.";
-        resultsEl.innerHTML = lista.map(renderTarjeta).join("");
-      } catch (err) {
-        statusEl.textContent = err.message || "Error de conexión al consultar.";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Buscar";
+
+        loginBtn.disabled = true;
+        loginBtnText.textContent = "Verificando...";
+        loginBtnSpinner.classList.remove("hidden");
+
+        try {
+          const data = await llamarAPI({ accion: "login", pin: pin });
+
+          if (!data || !data.ok) {
+            mostrarError(
+              loginErrorBox,
+              loginErrorMsg,
+              loginErrorDetails,
+              loginErrorTech,
+              (data && data.error) ? data.error : "PIN rechazado o acceso denegado.",
+              JSON.stringify(data, null, 2)
+            );
+            return;
+          }
+
+          sesion = {
+            pin: pin,
+            usuario: data.usuario || "Usuario autorizado",
+            sucursalPermitida: data.sucursalPermitida || "TODAS"
+          };
+
+          poblarSucursales(Array.isArray(data.sucursales) ? data.sucursales : [], sesion.sucursalPermitida);
+
+          sessionUserBadge.textContent = sesion.usuario;
+          const activos = Number(data.activos || 0);
+          const total = Number(data.total || 0);
+          const actualizado = data.actualizado || "Sin fecha";
+          metaInfo.textContent = activos + " activos / " + total + " totales • Índice: " + actualizado;
+
+          loginView.classList.add("hidden");
+          appView.classList.remove("hidden");
+          ocultarError(searchErrorBox);
+          statusMsg.textContent = "Listo para consultar. Escribe un nombre, folio o pregunta.";
+          resultsEl.innerHTML = "";
+          queryInput.focus();
+        } catch (err) {
+          mostrarError(
+            loginErrorBox,
+            loginErrorMsg,
+            loginErrorDetails,
+            loginErrorTech,
+            err.userMessage || "Error inesperado al iniciar sesión.",
+            err.techDetail || String(err)
+          );
+        } finally {
+          loginBtn.disabled = false;
+          loginBtnText.textContent = "Ingresar";
+          loginBtnSpinner.classList.add("hidden");
+        }
       }
-    }
 
-    function renderTarjeta(c) {
-      let badgeClass = "b-ok";
-      let badgeTxt = c.est;
-      if (c.est === "VENCIDO") {
-        badgeClass = "b-ven";
-        badgeTxt = `VENCIDO (${c.ven} cuota${c.ven > 1 ? "s" : ""}${c.atr ? " • " + c.atr + "d" : ""})`;
-      } else if (c.est === "PAGA HOY") {
-        badgeClass = "b-hoy";
-      } else if (c.est === "LIQUIDADO") {
-        badgeClass = "b-liq";
+      /**
+       * Configura el selector de sucursales según los permisos del PIN.
+       */
+      function poblarSucursales(lista, permitida) {
+        sucursalSelect.innerHTML = "";
+        if (permitida === "TODAS") {
+          sucursalSelect.appendChild(new Option("Todas las sucursales", "TODAS"));
+          lista.forEach(function (suc) {
+            sucursalSelect.appendChild(new Option(suc, suc));
+          });
+          sucursalSelect.disabled = false;
+        } else {
+          sucursalSelect.appendChild(new Option(permitida, permitida));
+          sucursalSelect.disabled = true;
+        }
       }
 
-      const telLimpio = (c.tel || "").replace(/\D/g, "");
-      const telWA = telLimpio.length === 10 ? "52" + telLimpio : telLimpio;
-      const detalleVence = c.pf ? ` Tu próximo vencimiento (${c.pc}) es el ${c.pf}.` : "";
-      const msg = encodeURIComponent(
-        `Hola ${c.n}, te comparto el estatus de tu crédito #${c.id}: ` +
-        `llevas ${c.pa} de ${c.tot} pagos (restan ${c.pr}), cuota ${c.mod} de ${mxn.format(c.cuo)}, ` +
-        `saldo pendiente ${mxn.format(c.deu)}.${detalleVence}`
-      );
-      const btnWA = telWA
-        ? `<a class="wa-btn" href="https://wa.me/${telWA}?text=${msg}" target="_blank" rel="noopener">Enviar resumen por WhatsApp</a>`
-        : "";
+      /**
+       * Consulta clientes en el índice de Apps Script.
+       */
+      async function buscar() {
+        const q = queryInput.value.trim();
+        const sucursal = sucursalSelect.value;
+        const soloActivos = soloActivosChk.checked;
 
-      return `
-        <div class="client-card">
-          <div class="client-header">
-            <div>
-              <div class="client-name">${esc(c.n)}</div>
-              <div class="muted">${esc(c.s)} • Préstamo #${esc(c.id)} • Código ${esc(c.cod || "-")}</div>
-            </div>
-            <span class="badge ${badgeClass}">${esc(badgeTxt)}</span>
-          </div>
+        ocultarError(searchErrorBox);
 
-          <div class="metrics">
-            <div class="metric">
-              <div class="metric-label">Pago actual</div>
-              <div class="metric-val">${c.pa} de ${c.tot}</div>
-            </div>
-            <div class="metric">
-              <div class="metric-label">Restantes</div>
-              <div class="metric-val">${c.pr}</div>
-            </div>
-            <div class="metric">
-              <div class="metric-label">Cuota (${esc(c.mod || "-")})</div>
-              <div class="metric-val">${mxn.format(c.cuo)}</div>
-            </div>
-            <div class="metric">
-              <div class="metric-label">Deuda actual</div>
-              <div class="metric-val">${mxn.format(c.deu)}</div>
-            </div>
-          </div>
+        if (!q) {
+          statusMsg.textContent = "Escribe un nombre de cliente, código o número de préstamo para buscar.";
+          queryInput.focus();
+          return;
+        }
 
-          <div class="extra-info">
-            ${c.act && c.pf ? `<div><strong>Próximo pago:</strong> ${esc(c.pc)} — ${esc(c.pf)}</div>` : ""}
-            <div><strong>Crédito inicial:</strong> ${mxn.format(c.imp)} (${esc(c.fc || "-")}) • <strong>Pagado:</strong> ${mxn.format(c.pm)}</div>
-            ${c.tel ? `<div><strong>Teléfono:</strong> ${esc(c.tel)}${c.aval ? " • <strong>Aval:</strong> " + esc(c.aval) : ""}</div>` : ""}
-            ${c.dom ? `<div><strong>Domicilio:</strong> ${esc(c.dom)}</div>` : ""}
-          </div>
+        searchBtn.disabled = true;
+        searchBtnText.textContent = "Buscando";
+        searchBtnSpinner.classList.remove("hidden");
+        statusMsg.textContent = "Consultando índice de créditos...";
+        resultsEl.innerHTML = "";
 
-          <div class="actions">${btnWA}</div>
-        </div>
-      `;
-    }
+        try {
+          const data = await llamarAPI({
+            accion: "buscar",
+            pin: sesion.pin,
+            q: q,
+            sucursal: sucursal,
+            soloActivos: soloActivos
+          });
 
-    function cerrarSesion() {
-      sesion = { pin: "", usuario: "", sucursalPermitida: "TODAS" };
-      document.getElementById("pinInput").value = "";
-      document.getElementById("queryInput").value = "";
-      document.getElementById("results").innerHTML = "";
-      document.getElementById("appView").classList.add("hidden");
-      document.getElementById("loginView").classList.remove("hidden");
-    }
+          if (!data || !data.ok) {
+            mostrarError(
+              searchErrorBox,
+              searchErrorMsg,
+              searchErrorDetails,
+              searchErrorTech,
+              (data && data.error) ? data.error : "Error al ejecutar la búsqueda.",
+              JSON.stringify(data, null, 2)
+            );
+            statusMsg.textContent = "";
+            return;
+          }
 
-    function esc(str) {
-      return String(str || "").replace(/[&<>"']/g, m => ({
-        "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
-      }[m]));
-    }
+          const lista = Array.isArray(data.resultados) ? data.resultados : [];
+          if (lista.length === 0) {
+            statusMsg.textContent = soloActivos
+              ? "Sin coincidencias en créditos activos. Prueba desmarcando 'Mostrar solo créditos activos'."
+              : "No se encontraron créditos que coincidan con esa búsqueda.";
+            resultsEl.innerHTML =
+              '<div class="bg-surface-900 border border-surface-800 rounded-2xl p-6 text-center text-sm text-zinc-400">' +
+                'No hay resultados para <span class="text-white font-semibold">"' + esc(q) + '"</span>.' +
+              '</div>';
+            return;
+          }
+
+          statusMsg.textContent =
+            lista.length + " crédito" + (lista.length === 1 ? "" : "s") +
+            " encontrado" + (lista.length === 1 ? "" : "s") +
+            " • Última actualización: " + (data.actualizado || "-");
+
+          resultsEl.innerHTML = lista.map(renderTarjeta).join("");
+        } catch (err) {
+          statusMsg.textContent = "";
+          mostrarError(
+            searchErrorBox,
+            searchErrorMsg,
+            searchErrorDetails,
+            searchErrorTech,
+            err.userMessage || "Error de conexión al buscar.",
+            err.techDetail || String(err)
+          );
+        } finally {
+          searchBtn.disabled = false;
+          searchBtnText.textContent = "Buscar";
+          searchBtnSpinner.classList.add("hidden");
+        }
+      }
+
+      /**
+       * Genera el HTML seguro de la tarjeta de un cliente.
+       */
+      function renderTarjeta(c) {
+        const estatus = String(c.est || (c.act ? "AL CORRIENTE" : "LIQUIDADO")).toUpperCase();
+        let badgeClasses = "bg-emerald-950/80 text-emerald-300 border-emerald-500/35";
+        let badgeLabel = estatus;
+
+        if (estatus === "VENCIDO") {
+          badgeClasses = "bg-red-950/90 text-red-300 border-red-500/40";
+          const vencidas = Number(c.ven || 0);
+          const atraso = Number(c.atr || 0);
+          const detalleVen = vencidas > 0
+            ? " (" + vencidas + " cuota" + (vencidas === 1 ? "" : "s") + (atraso > 0 ? " • " + atraso + "d" : "") + ")"
+            : (atraso > 0 ? " (" + atraso + "d)" : "");
+          badgeLabel = "VENCIDO" + detalleVen;
+        } else if (estatus === "PAGA HOY") {
+          badgeClasses = "bg-amber-950/80 text-amber-300 border-amber-500/40";
+        } else if (estatus === "LIQUIDADO") {
+          badgeClasses = "bg-zinc-800/90 text-zinc-300 border-zinc-600/40";
+        }
+
+        // Preparación de botón de WhatsApp (solo si hay al menos 10 dígitos)
+        const telDigitos = String(c.tel || "").replace(/\D/g, "");
+        let botonWA = "";
+        if (telDigitos.length >= 10) {
+          const telWA = telDigitos.length === 10 ? "52" + telDigitos : telDigitos;
+          const detalleVence = (c.act && c.pf)
+            ? " Tu próximo vencimiento" + (c.pc ? " (" + c.pc + ")" : "") + " es el " + c.pf + "."
+            : "";
+          const textoWA =
+            "Hola " + (c.n || "") + ", te comparto el estatus de tu crédito #" + (c.id || "") +
+            " en Negocios GUFAV: llevas " + (c.pa || 0) + " de " + (c.tot || 0) +
+            " pagos (restan " + (c.pr || 0) + "), cuota " + (c.mod || "") + " de " +
+            mxn.format(Number(c.cuo || 0)) + ", deuda actual " + mxn.format(Number(c.deu || 0)) +
+            "." + detalleVence;
+
+          const urlWA = "https://wa.me/" + encodeURIComponent(telWA) + "?text=" + encodeURIComponent(textoWA);
+          botonWA =
+            '<div class="mt-4 pt-3 border-t border-surface-800 flex flex-wrap gap-2">' +
+              '<a href="' + esc(urlWA) + '" target="_blank" rel="noopener noreferrer" ' +
+                'class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition w-full sm:w-auto">' +
+                '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">' +
+                  '<path d="M20.52 3.48A11.86 11.86 0 0012.05 0C5.49 0 .16 5.33.16 11.89c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.86 11.86 0 005.72 1.46h.01c6.55 0 11.89-5.33 11.89-11.89 0-3.18-1.24-6.16-3.43-8.43zM12.06 21.8h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.86 9.86 0 01-1.51-5.27c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.82 9.82 0 012.89 7c0 5.45-4.44 9.9-9.88 9.9zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.76-1.66-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>' +
+                '</svg>' +
+                'Enviar resumen por WhatsApp' +
+              '</a>' +
+            '</div>';
+        }
+
+        // Bloque de información adicional
+        const lineasExtra = [];
+        if (c.act && c.pf) {
+          lineasExtra.push(
+            '<div class="flex flex-wrap gap-x-2"><span class="text-zinc-500">Próximo pago:</span>' +
+            '<span class="text-zinc-200 font-medium">' + esc(c.pc ? c.pc + " — " + c.pf : c.pf) + '</span></div>'
+          );
+        }
+        lineasExtra.push(
+          '<div class="flex flex-wrap gap-x-4 gap-y-1">' +
+            '<span><span class="text-zinc-500">Crédito inicial:</span> <span class="text-zinc-200 font-medium">' +
+              mxn.format(Number(c.imp || 0)) + (c.fc ? ' (' + esc(c.fc) + ')' : '') +
+            '</span></span>' +
+            '<span><span class="text-zinc-500">Pagado:</span> <span class="text-zinc-200 font-medium">' +
+              mxn.format(Number(c.pm || 0)) +
+            '</span></span>' +
+          '</div>'
+        );
+        if (c.tel || c.aval) {
+          lineasExtra.push(
+            '<div class="flex flex-wrap gap-x-4 gap-y-1">' +
+              (c.tel ? '<span><span class="text-zinc-500">Teléfono:</span> <span class="text-zinc-200 font-medium">' + esc(c.tel) + '</span></span>' : '') +
+              (c.aval ? '<span><span class="text-zinc-500">Aval:</span> <span class="text-zinc-200 font-medium">' + esc(c.aval) + '</span></span>' : '') +
+            '</div>'
+          );
+        }
+        if (c.dom) {
+          lineasExtra.push(
+            '<div><span class="text-zinc-500">Domicilio:</span> <span class="text-zinc-300">' + esc(c.dom) + '</span></div>'
+          );
+        }
+
+        return (
+          '<article class="bg-surface-900 border border-surface-800 hover:border-zinc-700/80 rounded-2xl p-4 sm:p-5 transition shadow-lg shadow-black/25">' +
+            '<!-- Cabecera de cliente -->' +
+            '<div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5 mb-4">' +
+              '<div class="min-w-0">' +
+                '<h2 class="text-base sm:text-lg font-bold text-white leading-snug break-words">' + esc(c.n) + '</h2>' +
+                '<p class="text-xs sm:text-sm text-zinc-400 mt-0.5">' +
+                  esc(c.s || "Sin sucursal") + ' • Préstamo #' + esc(c.id || "-") + ' • Código ' + esc(c.cod || "-") +
+                '</p>' +
+              '</div>' +
+              '<span class="self-start shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ' + badgeClasses + '">' +
+                esc(badgeLabel) +
+              '</span>' +
+            '</div>' +
+
+            '<!-- Grid de 4 métricas principales -->' +
+            '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">' +
+              '<div class="bg-surface-950 border border-surface-800/90 rounded-xl p-3">' +
+                '<div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Pago actual</div>' +
+                '<div class="mt-1 text-base sm:text-lg font-bold text-white">' + esc(c.pa) + ' <span class="text-xs font-medium text-zinc-400">de ' + esc(c.tot) + '</span></div>' +
+              '</div>' +
+              '<div class="bg-surface-950 border border-surface-800/90 rounded-xl p-3">' +
+                '<div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Restantes</div>' +
+                '<div class="mt-1 text-base sm:text-lg font-bold text-white">' + esc(c.pr) + '</div>' +
+              '</div>' +
+              '<div class="bg-surface-950 border border-surface-800/90 rounded-xl p-3">' +
+                '<div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 truncate">Cuota (' + esc(c.mod || "-") + ')</div>' +
+                '<div class="mt-1 text-base sm:text-lg font-bold text-white">' + mxn.format(Number(c.cuo || 0)) + '</div>' +
+              '</div>' +
+              '<div class="bg-surface-950 border border-surface-800/90 rounded-xl p-3">' +
+                '<div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Deuda actual</div>' +
+                '<div class="mt-1 text-base sm:text-lg font-bold text-red-400">' + mxn.format(Number(c.deu || 0)) + '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<!-- Información adicional -->' +
+            '<div class="mt-4 pt-3 border-t border-surface-800/80 space-y-1.5 text-xs sm:text-sm">' +
+              lineasExtra.join("") +
+            '</div>' +
+
+            botonWA +
+          '</article>'
+        );
+      }
+
+      /**
+       * Cierra la sesión actual y limpia los datos en pantalla.
+       */
+      function cerrarSesion() {
+        sesion = { pin: "", usuario: "", sucursalPermitida: "TODAS" };
+        pinInput.value = "";
+        queryInput.value = "";
+        statusMsg.textContent = "";
+        resultsEl.innerHTML = "";
+        ocultarError(loginErrorBox);
+        ocultarError(searchErrorBox);
+        appView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+        pinInput.focus();
+      }
+
+      // Captura global de errores no controlados para visibilidad inmediata
+      window.addEventListener("error", function (ev) {
+        if (!loginView.classList.contains("hidden")) {
+          mostrarError(
+            loginErrorBox,
+            loginErrorMsg,
+            loginErrorDetails,
+            loginErrorTech,
+            "Ocurrió un error interno en la interfaz.",
+            ev.message || "Error desconocido"
+          );
+        }
+      });
+
+      // Registro de eventos de interacción
+      togglePinBtn.addEventListener("click", togglePinVisibility);
+      fillPinBtn.addEventListener("click", function () {
+        pinInput.value = "8712";
+        ocultarError(loginErrorBox);
+        pinInput.focus();
+      });
+      loginBtn.addEventListener("click", iniciarSesion);
+      logoutBtn.addEventListener("click", cerrarSesion);
+      searchBtn.addEventListener("click", buscar);
+
+      soloActivosChk.addEventListener("change", function () {
+        if (queryInput.value.trim()) {
+          buscar();
+        }
+      });
+
+      pinInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          iniciarSesion();
+        }
+      });
+
+      queryInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          buscar();
+        }
+      });
+    })();
   </script>
 </body>
 </html>
