@@ -60,7 +60,7 @@
       display: inline-block; text-decoration: none; background: var(--wa); color: #fff;
       font-weight: 600; font-size: 0.86rem; padding: 9px 14px; border-radius: 9px;
     }
-    .error { color: #f87171; font-size: 0.9rem; }
+    .error { color: #f87171; font-size: 0.9rem; line-height: 1.35; }
     .hidden { display: none; }
   </style>
 </head>
@@ -72,7 +72,7 @@
       <div class="muted">Ingresa tu PIN autorizado.</div>
       <div class="stack">
         <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN de acceso" autocomplete="off" />
-        <button id="loginBtn" onclick="iniciarSesion()">Ingresar</button>
+        <button id="loginBtn" type="button">Ingresar</button>
         <div id="loginError" class="error hidden"></div>
       </div>
     </div>
@@ -84,17 +84,17 @@
           <h1>Buscador de Créditos</h1>
           <div id="metaInfo" class="muted"></div>
         </div>
-        <button class="btn-ghost" onclick="cerrarSesion()">Salir</button>
+        <button id="logoutBtn" class="btn-ghost" type="button">Salir</button>
       </div>
 
       <div class="card">
         <div class="search-grid">
           <input id="queryInput" type="text" placeholder='Ej. "¿en qué pago va Araceli?" o ID 340' />
           <select id="sucursalSelect"></select>
-          <button id="searchBtn" onclick="buscar()">Buscar</button>
+          <button id="searchBtn" type="button">Buscar</button>
         </div>
         <label class="filter-row">
-          <input id="soloActivosChk" type="checkbox" checked onchange="rebuscar()" />
+          <input id="soloActivosChk" type="checkbox" checked />
           Mostrar solo créditos activos (oculta los ya liquidados)
         </label>
       </div>
@@ -113,28 +113,53 @@
 
     let sesion = { pin: "", usuario: "", sucursalPermitida: "TODAS" };
 
-    document.getElementById("pinInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") iniciarSesion();
-    });
-    document.getElementById("queryInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") buscar();
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("loginBtn").addEventListener("click", iniciarSesion);
+      document.getElementById("logoutBtn").addEventListener("click", cerrarSesion);
+      document.getElementById("searchBtn").addEventListener("click", buscar);
+      document.getElementById("soloActivosChk").addEventListener("change", rebuscar);
+      document.getElementById("pinInput").addEventListener("keydown", e => {
+        if (e.key === "Enter") iniciarSesion();
+      });
+      document.getElementById("queryInput").addEventListener("keydown", e => {
+        if (e.key === "Enter") buscar();
+      });
     });
 
     async function llamarAPI(payload) {
       const res = await fetch(API_URL, {
         method: "POST",
+        redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-      return res.json();
+      const texto = await res.text();
+      try {
+        return JSON.parse(texto);
+      } catch (e) {
+        if (texto.includes("accounts.google.com") || texto.includes("ServiceLogin")) {
+          throw new Error("Apps Script pidió iniciar sesión. Cambia 'Quién tiene acceso' a 'Cualquier persona' en Implementar → Administrar implementaciones.");
+        }
+        if (texto.includes("doPost")) {
+          throw new Error("Tu implementación de Apps Script es una versión anterior sin doPost. Edítala y elige 'Nueva versión'.");
+        }
+        throw new Error("Apps Script devolvió una respuesta inesperada (HTTP " + res.status + "). Revisa la implementación.");
+      }
     }
 
     async function iniciarSesion() {
-      const pin = document.getElementById("pinInput").value.trim();
+      const pinEl = document.getElementById("pinInput");
+      const pin = pinEl.value.trim();
       const errEl = document.getElementById("loginError");
       const btn = document.getElementById("loginBtn");
+
       errEl.classList.add("hidden");
-      if (!pin) return;
+      if (!pin) {
+        errEl.textContent = "Escribe tu PIN primero (por ejemplo: 1234).";
+        errEl.classList.remove("hidden");
+        pinEl.focus();
+        return;
+      }
 
       btn.disabled = true;
       btn.textContent = "Verificando...";
@@ -155,7 +180,9 @@
         document.getElementById("appView").classList.remove("hidden");
         document.getElementById("queryInput").focus();
       } catch (err) {
-        errEl.textContent = "No se pudo conectar con Apps Script.";
+        errEl.textContent = err.message === "Failed to fetch"
+          ? "Error de conexión/CORS con Apps Script. Verifica que 'Quién tiene acceso' sea 'Cualquier persona' y que hayas publicado una Nueva versión."
+          : (err.message || "No se pudo conectar con Apps Script.");
         errEl.classList.remove("hidden");
       } finally {
         btn.disabled = false;
@@ -188,7 +215,10 @@
       const resultsEl = document.getElementById("results");
       const btn = document.getElementById("searchBtn");
 
-      if (!q) return;
+      if (!q) {
+        statusEl.textContent = "Escribe un nombre, código o número de préstamo.";
+        return;
+      }
       btn.disabled = true;
       btn.textContent = "...";
       statusEl.textContent = "Buscando...";
@@ -206,7 +236,7 @@
           : "Sin coincidencias. Prueba desmarcando 'Mostrar solo créditos activos'.";
         resultsEl.innerHTML = lista.map(renderTarjeta).join("");
       } catch (err) {
-        statusEl.textContent = "Error de conexión al consultar.";
+        statusEl.textContent = err.message || "Error de conexión al consultar.";
       } finally {
         btn.disabled = false;
         btn.textContent = "Buscar";
